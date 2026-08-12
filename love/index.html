@@ -1,0 +1,1464 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Forever Yours — A Love Story</title>
+  <style>
+    /* ========== RESET & BASE ========== */
+    *, *::before, *::after {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --rose: #ff4d6d;
+      --rose-deep: #c9184a;
+      --blush: #ff8fa3;
+      --gold: #ffd166;
+      --cream: #fff0f3;
+      --night: #1a0a12;
+      --glass: rgba(255, 255, 255, 0.08);
+      --glass-border: rgba(255, 255, 255, 0.18);
+    }
+
+    html {
+      scroll-behavior: smooth;
+    }
+
+    body {
+      font-family: "Segoe UI", Georgia, serif;
+      background: var(--night);
+      color: var(--cream);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body.intro-active {
+      overflow: hidden;
+    }
+
+    /* ========== INTRO PAGE ========== */
+    #intro {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      background:
+        radial-gradient(ellipse 90% 70% at 50% 30%, rgba(255, 143, 163, 0.2), transparent 60%),
+        radial-gradient(ellipse 60% 50% at 80% 70%, rgba(255, 209, 102, 0.1), transparent 50%),
+        linear-gradient(165deg, #1a0a12 0%, #3d1530 50%, #1a0a12 100%);
+      transition: opacity 1.2s ease, transform 1.2s ease, visibility 1.2s;
+    }
+
+    #intro.hidden {
+      opacity: 0;
+      transform: scale(1.05);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Shared overlay pages (Forever + Poetry) */
+    .overlay-page {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 1.2s ease, transform 1.2s ease, visibility 1.2s;
+    }
+
+    .overlay-page.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+    }
+
+    .overlay-page.leaving {
+      opacity: 0;
+      transform: scale(1.04);
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    /* Page 2 — I LOVE YOU FOREVER */
+    #page-forever {
+      background:
+        radial-gradient(ellipse 70% 60% at 50% 40%, rgba(255, 77, 109, 0.35), transparent 65%),
+        radial-gradient(ellipse 50% 40% at 20% 80%, rgba(255, 209, 102, 0.12), transparent 50%),
+        linear-gradient(170deg, #1a0a12 0%, #4a1235 50%, #1a0a12 100%);
+    }
+
+    .forever-hearts-ring {
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 77, 109, 0.2);
+      animation: ringSpin 20s linear infinite;
+    }
+
+    .forever-hearts-ring::before {
+      content: "♥ ♥ ♥ ♥ ♥ ♥";
+      position: absolute;
+      inset: -12px;
+      font-size: 0.7rem;
+      letter-spacing: 1.2em;
+      color: rgba(255, 143, 163, 0.5);
+      animation: ringSpin 20s linear infinite reverse;
+    }
+
+    @keyframes ringSpin {
+      to { transform: rotate(360deg); }
+    }
+
+    .forever-content {
+      position: relative;
+      z-index: 2;
+    }
+
+    .forever-pre {
+      font-size: 0.8rem;
+      letter-spacing: 0.3em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+    }
+
+    .forever-pre.show {
+      animation: introFadeUp 1s ease forwards;
+    }
+
+    .forever-title {
+      font-size: clamp(2.2rem, 7vw, 4.5rem);
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+    }
+
+    .forever-title .word {
+      display: inline-block;
+      opacity: 0;
+      transform: translateY(40px) scale(0.8);
+      background: linear-gradient(135deg, var(--cream), var(--rose), var(--gold));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .forever-title .word.show {
+      animation: wordPop 0.7s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+    }
+
+    @keyframes wordPop {
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .forever-sub {
+      font-size: clamp(1rem, 2.5vw, 1.25rem);
+      font-style: italic;
+      color: rgba(255, 240, 243, 0.65);
+      margin-top: 1.5rem;
+      opacity: 0;
+    }
+
+    .forever-sub.show {
+      animation: introFadeUp 1s ease forwards;
+    }
+
+    .forever-heart-big {
+      width: 80px;
+      height: 80px;
+      margin: 2rem auto 0;
+      opacity: 0;
+      animation: none;
+    }
+
+    .forever-heart-big.show {
+      animation: introFadeUp 1s ease forwards, heartbeat 1.2s ease-in-out 1s infinite;
+    }
+
+    /* Page 3 — Poetic one-sided love quotes */
+    #page-poetry {
+      background:
+        radial-gradient(ellipse 80% 50% at 50% 20%, rgba(201, 24, 74, 0.25), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 80% 90%, rgba(255, 143, 163, 0.15), transparent 50%),
+        linear-gradient(180deg, #120810 0%, #2a1020 45%, #120810 100%);
+    }
+
+    .poetry-side-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.35em;
+      text-transform: uppercase;
+      color: var(--blush);
+      margin-bottom: 2.5rem;
+      opacity: 0;
+    }
+
+    .poetry-side-label.show {
+      animation: introFadeUp 1s ease forwards;
+    }
+
+    .poetry-lines {
+      max-width: 680px;
+      width: 100%;
+    }
+
+    .poetry-line {
+      font-size: clamp(1.15rem, 3vw, 1.65rem);
+      font-style: italic;
+      font-weight: 300;
+      line-height: 1.8;
+      color: rgba(255, 240, 243, 0.85);
+      margin-bottom: 1.8rem;
+      opacity: 0;
+      transform: translateX(-30px);
+      padding-left: 1.5rem;
+      border-left: 2px solid transparent;
+      text-align: left;
+    }
+
+    .poetry-line.show {
+      animation: poetrySlide 1.1s ease forwards;
+    }
+
+    .poetry-line:nth-child(even) {
+      text-align: right;
+      padding-left: 0;
+      padding-right: 1.5rem;
+      border-left: none;
+      border-right: 2px solid transparent;
+      transform: translateX(30px);
+    }
+
+    @keyframes poetrySlide {
+      to {
+        opacity: 1;
+        transform: translateX(0);
+        border-color: rgba(255, 77, 109, 0.5);
+      }
+    }
+
+    .poetry-line em {
+      color: var(--blush);
+      font-style: normal;
+    }
+
+    .poetry-divider {
+      width: 60px;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, var(--rose), transparent);
+      margin: 2rem auto;
+      opacity: 0;
+    }
+
+    .poetry-divider.show {
+      animation: introFadeUp 1s ease forwards;
+    }
+
+    .poetry-closing {
+      font-size: clamp(1.3rem, 3.5vw, 1.8rem);
+      color: var(--gold);
+      font-weight: 300;
+      letter-spacing: 0.05em;
+      opacity: 0;
+    }
+
+    .poetry-closing.show {
+      animation: introFadeUp 1.2s ease forwards;
+    }
+
+    .poetry-content {
+      position: relative;
+      z-index: 2;
+      max-width: 720px;
+      width: 100%;
+    }
+
+    .overlay-continue {
+      margin-top: 2.5rem;
+      padding: 0.85rem 2.2rem;
+      font-size: 0.8rem;
+      letter-spacing: 0.18em;
+      text-transform: uppercase;
+      color: var(--cream);
+      background: transparent;
+      border: 1px solid rgba(255, 143, 163, 0.4);
+      border-radius: 50px;
+      cursor: pointer;
+      opacity: 0;
+      transition: background 0.3s, border-color 0.3s, transform 0.3s;
+    }
+
+    .overlay-continue.show {
+      animation: introFadeUp 1s ease forwards, continuePulse 2.5s ease-in-out 1s infinite;
+    }
+
+    .overlay-continue:hover {
+      background: rgba(255, 77, 109, 0.15);
+      border-color: var(--rose);
+      transform: scale(1.05);
+    }
+
+    @keyframes continuePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(255, 77, 109, 0); }
+      50%       { box-shadow: 0 0 20px 4px rgba(255, 77, 109, 0.25); }
+    }
+
+    .floating-petals {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .petal {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: var(--blush);
+      border-radius: 50% 0 50% 50%;
+      opacity: 0;
+      animation: petalFall linear infinite;
+    }
+
+    @keyframes petalFall {
+      0%   { transform: translateY(-20px) rotate(0deg); opacity: 0; }
+      10%  { opacity: 0.6; }
+      100% { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+    }
+
+    .petal:nth-child(1)  { left: 10%; animation-duration: 9s;  animation-delay: 0s; }
+    .petal:nth-child(2)  { left: 25%; animation-duration: 12s; animation-delay: 2s; }
+    .petal:nth-child(3)  { left: 40%; animation-duration: 10s; animation-delay: 4s; }
+    .petal:nth-child(4)  { left: 55%; animation-duration: 11s; animation-delay: 1s; }
+    .petal:nth-child(5)  { left: 70%; animation-duration: 13s; animation-delay: 3s; }
+    .petal:nth-child(6)  { left: 85%; animation-duration: 8s;  animation-delay: 5s; }
+    .petal:nth-child(7)  { left: 33%; animation-duration: 14s; animation-delay: 6s; }
+    .petal:nth-child(8)  { left: 62%; animation-duration: 10s; animation-delay: 7s; }
+
+    /* Butterflies */
+    .butterfly-layer {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .butterfly {
+      position: absolute;
+      animation: butterflyFly linear infinite;
+    }
+
+    .butterfly svg {
+      width: 100%;
+      height: 100%;
+      filter: drop-shadow(0 0 6px rgba(255, 143, 163, 0.5));
+    }
+
+    .butterfly .wing-left,
+    .butterfly .wing-right {
+      transform-origin: center;
+      animation: wingFlap 0.35s ease-in-out infinite alternate;
+    }
+
+    .butterfly .wing-right {
+      animation-delay: 0.1s;
+    }
+
+    @keyframes wingFlap {
+      from { transform: scaleX(1); }
+      to   { transform: scaleX(0.45); }
+    }
+
+    @keyframes butterflyFly {
+      0%   { transform: translate(0, 0) rotate(0deg); opacity: 0; }
+      5%   { opacity: 0.85; }
+      25%  { transform: translate(80px, -60px) rotate(15deg); }
+      50%  { transform: translate(-40px, -120px) rotate(-10deg); }
+      75%  { transform: translate(100px, -180px) rotate(20deg); }
+      95%  { opacity: 0.7; }
+      100% { transform: translate(-60px, -260px) rotate(-5deg); opacity: 0; }
+    }
+
+    .butterfly:nth-child(1)  { left: 8%;  top: 70%; width: 32px; animation-duration: 14s; animation-delay: 0s; }
+    .butterfly:nth-child(2)  { left: 25%; top: 85%; width: 24px; animation-duration: 18s; animation-delay: 2s; }
+    .butterfly:nth-child(3)  { left: 45%; top: 75%; width: 28px; animation-duration: 16s; animation-delay: 4s; }
+    .butterfly:nth-child(4)  { left: 62%; top: 90%; width: 20px; animation-duration: 20s; animation-delay: 1s; }
+    .butterfly:nth-child(5)  { left: 78%; top: 68%; width: 30px; animation-duration: 15s; animation-delay: 6s; }
+    .butterfly:nth-child(6)  { left: 90%; top: 80%; width: 22px; animation-duration: 17s; animation-delay: 3s; }
+    .butterfly:nth-child(7)  { left: 15%; top: 55%; width: 26px; animation-duration: 19s; animation-delay: 8s; }
+    .butterfly:nth-child(8)  { left: 55%; top: 60%; width: 18px; animation-duration: 13s; animation-delay: 5s; }
+
+    .intro-content {
+      position: relative;
+      z-index: 2;
+      max-width: 520px;
+      width: 100%;
+    }
+
+    .intro-greeting {
+      font-size: clamp(1.6rem, 4vw, 2.4rem);
+      font-style: italic;
+      color: var(--blush);
+      margin-bottom: 1.5rem;
+      opacity: 0;
+      animation: introFadeUp 1s ease 0.3s forwards;
+    }
+
+    .birthday-block {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 1.5rem 2rem;
+      margin-bottom: 2rem;
+      backdrop-filter: blur(16px);
+      opacity: 0;
+      animation: introFadeUp 1s ease 0.6s forwards;
+    }
+
+    .birthday-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 0.75rem;
+    }
+
+    .countdown {
+      display: flex;
+      justify-content: center;
+      gap: 1rem;
+      flex-wrap: wrap;
+    }
+
+    .countdown-item {
+      min-width: 64px;
+    }
+
+    .countdown-num {
+      display: block;
+      font-size: clamp(1.8rem, 5vw, 2.6rem);
+      font-weight: 300;
+      color: var(--cream);
+      line-height: 1;
+    }
+
+    .countdown-unit {
+      font-size: 0.65rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: rgba(255, 240, 243, 0.5);
+      margin-top: 0.35rem;
+    }
+
+    .love-question {
+      font-size: clamp(1.8rem, 5vw, 3rem);
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      margin-bottom: 2rem;
+      opacity: 0;
+      animation: introFadeUp 1s ease 0.9s forwards, questionPulse 2s ease-in-out 1.9s infinite;
+      background: linear-gradient(90deg, var(--cream), var(--rose), var(--gold), var(--blush), var(--cream));
+      background-size: 200% auto;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    @keyframes introFadeUp {
+      from { opacity: 0; transform: translateY(24px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes questionPulse {
+      0%, 100% { transform: scale(1); background-position: 0% center; }
+      50%       { transform: scale(1.04); background-position: 100% center; }
+    }
+
+    .intro-buttons {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 1.25rem;
+      min-height: 56px;
+      position: relative;
+      width: 100%;
+      max-width: 340px;
+      margin: 0 auto;
+      opacity: 0;
+      animation: introFadeUp 1s ease 1.2s forwards;
+    }
+
+    .btn-yes {
+      padding: 0.9rem 2.8rem;
+      font-size: 1rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cream);
+      background: linear-gradient(135deg, #2ecc71, #27ae60);
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 8px 28px rgba(46, 204, 113, 0.4);
+      transition: transform 0.3s, box-shadow 0.3s;
+      animation: yesGlow 2s ease-in-out infinite;
+    }
+
+    @keyframes yesGlow {
+      0%, 100% { box-shadow: 0 8px 28px rgba(46, 204, 113, 0.4); }
+      50%       { box-shadow: 0 8px 40px rgba(46, 204, 113, 0.7); }
+    }
+
+    .btn-yes:hover {
+      transform: scale(1.08);
+    }
+
+    .btn-no {
+      padding: 0.9rem 2.8rem;
+      font-size: 1rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: rgba(255, 240, 243, 0.7);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 50px;
+      cursor: pointer;
+      transition: transform 0.15s ease;
+      position: relative;
+    }
+
+    .no-hint {
+      margin-top: 1rem;
+      font-size: 0.8rem;
+      color: rgba(255, 240, 243, 0.4);
+      font-style: italic;
+      opacity: 0;
+      animation: introFadeUp 1s ease 1.5s forwards;
+    }
+
+    /* Main site hidden until Yes */
+    #main-site {
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 1s ease 0.3s, visibility 1s;
+    }
+
+    #main-site.visible {
+      opacity: 1;
+      visibility: visible;
+    }
+
+    /* ========== ANIMATED BACKGROUND ========== */
+    .bg-gradient {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      background:
+        radial-gradient(ellipse 80% 60% at 20% 20%, rgba(255, 77, 109, 0.35), transparent 60%),
+        radial-gradient(ellipse 70% 50% at 80% 80%, rgba(201, 24, 74, 0.4), transparent 55%),
+        radial-gradient(ellipse 50% 40% at 50% 50%, rgba(255, 209, 102, 0.08), transparent 50%),
+        linear-gradient(160deg, #1a0a12 0%, #2d0f1f 40%, #1a0a12 100%);
+      animation: bgPulse 12s ease-in-out infinite alternate;
+    }
+
+    @keyframes bgPulse {
+      0%   { filter: brightness(1) hue-rotate(0deg); }
+      100% { filter: brightness(1.08) hue-rotate(8deg); }
+    }
+
+    /* ========== FLOATING HEARTS ========== */
+    .hearts-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .heart-float {
+      position: absolute;
+      bottom: -60px;
+      opacity: 0;
+      animation: floatUp linear infinite;
+    }
+
+    .heart-float svg {
+      fill: var(--rose);
+      filter: drop-shadow(0 0 8px rgba(255, 77, 109, 0.6));
+    }
+
+    @keyframes floatUp {
+      0%   { transform: translateY(0) rotate(0deg) scale(0.6); opacity: 0; }
+      10%  { opacity: 0.7; }
+      90%  { opacity: 0.5; }
+      100% { transform: translateY(-110vh) rotate(360deg) scale(1.1); opacity: 0; }
+    }
+
+    .heart-float:nth-child(1)  { left: 5%;  animation-duration: 14s; animation-delay: 0s;   width: 22px; }
+    .heart-float:nth-child(2)  { left: 15%; animation-duration: 18s; animation-delay: 2s;   width: 16px; }
+    .heart-float:nth-child(3)  { left: 28%; animation-duration: 12s; animation-delay: 4s;   width: 28px; }
+    .heart-float:nth-child(4)  { left: 42%; animation-duration: 16s; animation-delay: 1s;   width: 18px; }
+    .heart-float:nth-child(5)  { left: 55%; animation-duration: 20s; animation-delay: 6s;   width: 24px; }
+    .heart-float:nth-child(6)  { left: 68%; animation-duration: 13s; animation-delay: 3s;   width: 14px; }
+    .heart-float:nth-child(7)  { left: 78%; animation-duration: 17s; animation-delay: 7s;   width: 20px; }
+    .heart-float:nth-child(8)  { left: 88%; animation-duration: 15s; animation-delay: 5s;   width: 26px; }
+    .heart-float:nth-child(9)  { left: 35%; animation-duration: 19s; animation-delay: 8s;   width: 12px; }
+    .heart-float:nth-child(10) { left: 62%; animation-duration: 11s; animation-delay: 9s;   width: 30px; }
+
+    /* ========== SPARKLES ========== */
+    .sparkles {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .sparkle {
+      position: absolute;
+      width: 4px;
+      height: 4px;
+      background: var(--gold);
+      border-radius: 50%;
+      animation: sparkle 3s ease-in-out infinite;
+    }
+
+    @keyframes sparkle {
+      0%, 100% { opacity: 0; transform: scale(0); }
+      50%       { opacity: 1; transform: scale(1); box-shadow: 0 0 12px var(--gold); }
+    }
+
+    .sparkle:nth-child(1)  { top: 12%; left: 22%; animation-delay: 0s; }
+    .sparkle:nth-child(2)  { top: 35%; left: 75%; animation-delay: 0.8s; }
+    .sparkle:nth-child(3)  { top: 55%; left: 10%; animation-delay: 1.6s; }
+    .sparkle:nth-child(4)  { top: 70%; left: 60%; animation-delay: 2.4s; }
+    .sparkle:nth-child(5)  { top: 25%; left: 48%; animation-delay: 1.2s; }
+    .sparkle:nth-child(6)  { top: 82%; left: 35%; animation-delay: 0.4s; }
+    .sparkle:nth-child(7)  { top: 45%; left: 90%; animation-delay: 2s; }
+    .sparkle:nth-child(8)  { top: 8%;  left: 65%; animation-delay: 1.8s; }
+
+    /* ========== LAYOUT ========== */
+    .wrapper {
+      position: relative;
+      z-index: 2;
+    }
+
+    section {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4rem 1.5rem;
+      text-align: center;
+    }
+
+    /* ========== NAV ========== */
+    nav {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: center;
+      gap: 2rem;
+      padding: 1.2rem 2rem;
+      background: rgba(26, 10, 18, 0.6);
+      backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--glass-border);
+    }
+
+    nav a {
+      color: var(--cream);
+      text-decoration: none;
+      font-size: 0.85rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      opacity: 0.75;
+      transition: opacity 0.3s, color 0.3s;
+    }
+
+    nav a:hover {
+      opacity: 1;
+      color: var(--blush);
+    }
+
+    /* ========== HERO ========== */
+    .hero-title {
+      font-size: clamp(2.8rem, 8vw, 5.5rem);
+      font-weight: 300;
+      letter-spacing: 0.04em;
+      line-height: 1.15;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, var(--cream) 0%, var(--blush) 50%, var(--gold) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: titleReveal 1.4s ease forwards;
+      opacity: 0;
+      transform: translateY(30px);
+    }
+
+    @keyframes titleReveal {
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hero-sub {
+      font-size: clamp(1rem, 2.5vw, 1.35rem);
+      opacity: 0;
+      animation: titleReveal 1.4s ease 0.4s forwards;
+      color: rgba(255, 240, 243, 0.75);
+      max-width: 520px;
+      line-height: 1.7;
+      margin-bottom: 2.5rem;
+    }
+
+    /* ========== MAIN HEART SVG ========== */
+    .main-heart-wrap {
+      position: relative;
+      width: 160px;
+      height: 160px;
+      margin-bottom: 2.5rem;
+      opacity: 0;
+      animation: titleReveal 1.2s ease 0.7s forwards;
+    }
+
+    .main-heart {
+      width: 100%;
+      height: 100%;
+      animation: heartbeat 1.2s ease-in-out infinite;
+      filter: drop-shadow(0 0 30px rgba(255, 77, 109, 0.7));
+    }
+
+    .main-heart-wrap::before,
+    .main-heart-wrap::after {
+      content: "";
+      position: absolute;
+      inset: -20px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 77, 109, 0.3);
+      animation: ripple 2.4s ease-out infinite;
+    }
+
+    .main-heart-wrap::after {
+      animation-delay: 1.2s;
+    }
+
+    @keyframes heartbeat {
+      0%, 100% { transform: scale(1); }
+      14%       { transform: scale(1.12); }
+      28%       { transform: scale(1); }
+      42%       { transform: scale(1.08); }
+      70%       { transform: scale(1); }
+    }
+
+    @keyframes ripple {
+      0%   { transform: scale(0.8); opacity: 0.8; }
+      100% { transform: scale(1.8); opacity: 0; }
+    }
+
+    /* ========== BUTTONS ========== */
+    .btn-love {
+      display: inline-block;
+      padding: 1rem 2.5rem;
+      font-size: 0.9rem;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--cream);
+      background: linear-gradient(135deg, var(--rose) 0%, var(--rose-deep) 100%);
+      border: none;
+      border-radius: 50px;
+      cursor: pointer;
+      text-decoration: none;
+      box-shadow: 0 8px 32px rgba(255, 77, 109, 0.4);
+      transition: transform 0.3s, box-shadow 0.3s;
+      opacity: 0;
+      animation: titleReveal 1.2s ease 1s forwards;
+    }
+
+    .btn-love:hover {
+      transform: translateY(-3px) scale(1.04);
+      box-shadow: 0 14px 40px rgba(255, 77, 109, 0.55);
+    }
+
+    /* ========== GLASS CARDS ========== */
+    .section-label {
+      font-size: 0.75rem;
+      letter-spacing: 0.25em;
+      text-transform: uppercase;
+      color: var(--blush);
+      margin-bottom: 0.75rem;
+    }
+
+    .section-heading {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 300;
+      margin-bottom: 3rem;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.5rem;
+      max-width: 960px;
+      width: 100%;
+    }
+
+    .glass-card {
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 20px;
+      padding: 2rem 1.75rem;
+      backdrop-filter: blur(20px);
+      transition: transform 0.4s, border-color 0.4s, box-shadow 0.4s;
+      animation: cardIn 0.8s ease both;
+    }
+
+    .glass-card:nth-child(1) { animation-delay: 0.1s; }
+    .glass-card:nth-child(2) { animation-delay: 0.25s; }
+    .glass-card:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(40px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .glass-card:hover {
+      transform: translateY(-8px);
+      border-color: rgba(255, 143, 163, 0.4);
+      box-shadow: 0 20px 50px rgba(255, 77, 109, 0.15);
+    }
+
+    .card-icon {
+      width: 48px;
+      height: 48px;
+      margin: 0 auto 1.2rem;
+    }
+
+    .card-icon svg {
+      width: 100%;
+      height: 100%;
+      fill: var(--rose);
+    }
+
+    .glass-card h3 {
+      font-size: 1.2rem;
+      font-weight: 400;
+      margin-bottom: 0.75rem;
+      color: var(--cream);
+    }
+
+    .glass-card p {
+      font-size: 0.95rem;
+      line-height: 1.7;
+      color: rgba(255, 240, 243, 0.65);
+    }
+
+    /* ========== LOVE LETTER ========== */
+    .letter-box {
+      max-width: 640px;
+      width: 100%;
+      background: var(--glass);
+      border: 1px solid var(--glass-border);
+      border-radius: 24px;
+      padding: 3rem 2.5rem;
+      backdrop-filter: blur(20px);
+      position: relative;
+      text-align: left;
+    }
+
+    .letter-box::before {
+      content: "♥";
+      position: absolute;
+      top: -18px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 2rem;
+      color: var(--rose);
+      background: var(--night);
+      padding: 0 12px;
+    }
+
+    .letter-greeting {
+      font-size: 1.5rem;
+      font-style: italic;
+      color: var(--blush);
+      margin-bottom: 1.5rem;
+    }
+
+    .letter-text {
+      font-size: 1.05rem;
+      line-height: 2;
+      color: rgba(255, 240, 243, 0.8);
+    }
+
+    .letter-text .typed {
+      border-right: 2px solid var(--rose);
+      animation: blink 0.8s step-end infinite;
+    }
+
+    @keyframes blink {
+      50% { border-color: transparent; }
+    }
+
+    .letter-sign {
+      margin-top: 2rem;
+      text-align: right;
+      font-style: italic;
+      color: var(--gold);
+      font-size: 1.1rem;
+    }
+
+    /* ========== TIMELINE ========== */
+    .timeline {
+      max-width: 700px;
+      width: 100%;
+      position: relative;
+      padding-left: 2rem;
+    }
+
+    .timeline::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0;
+      bottom: 0;
+      width: 2px;
+      background: linear-gradient(to bottom, var(--rose), var(--gold), var(--rose-deep));
+    }
+
+    .timeline-item {
+      position: relative;
+      margin-bottom: 2.5rem;
+      padding-left: 2rem;
+      opacity: 0;
+      transform: translateX(-20px);
+      transition: opacity 0.6s, transform 0.6s;
+    }
+
+    .timeline-item.visible {
+      opacity: 1;
+      transform: translateX(0);
+    }
+
+    .timeline-item::before {
+      content: "♥";
+      position: absolute;
+      left: -2.45rem;
+      top: 0;
+      font-size: 1rem;
+      color: var(--rose);
+      background: var(--night);
+      padding: 2px;
+    }
+
+    .timeline-date {
+      font-size: 0.8rem;
+      letter-spacing: 0.1em;
+      color: var(--gold);
+      margin-bottom: 0.4rem;
+    }
+
+    .timeline-item h4 {
+      font-size: 1.15rem;
+      font-weight: 400;
+      margin-bottom: 0.4rem;
+    }
+
+    .timeline-item p {
+      font-size: 0.9rem;
+      color: rgba(255, 240, 243, 0.6);
+      line-height: 1.6;
+    }
+
+    /* ========== FINAL SECTION ========== */
+    .final-heart-row {
+      display: flex;
+      gap: 1rem;
+      justify-content: center;
+      margin: 2rem 0;
+    }
+
+    .mini-heart {
+      width: 36px;
+      height: 36px;
+      animation: heartbeat 1.2s ease-in-out infinite;
+    }
+
+    .mini-heart:nth-child(2) { animation-delay: 0.2s; }
+    .mini-heart:nth-child(3) { animation-delay: 0.4s; }
+
+    .final-quote {
+      font-size: clamp(1.4rem, 3.5vw, 2.2rem);
+      font-style: italic;
+      font-weight: 300;
+      max-width: 600px;
+      line-height: 1.6;
+      color: rgba(255, 240, 243, 0.9);
+    }
+
+    /* ========== FOOTER ========== */
+    footer {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+      padding: 2rem;
+      font-size: 0.8rem;
+      color: rgba(255, 240, 243, 0.4);
+      letter-spacing: 0.08em;
+    }
+
+    /* ========== SCROLL REVEAL ========== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.8s, transform 0.8s;
+    }
+
+    .reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 600px) {
+      nav { gap: 1rem; padding: 1rem; }
+      nav a { font-size: 0.7rem; }
+      .letter-box { padding: 2rem 1.5rem; }
+      .poetry-line { padding-left: 1rem; font-size: 1.05rem; }
+      .poetry-line:nth-child(even) { padding-right: 1rem; }
+      .forever-hearts-ring { width: 200px; height: 200px; }
+    }
+  </style>
+</head>
+<body class="intro-active">
+
+  <!-- ========== INTRO PAGE ========== -->
+  <div id="intro">
+    <div class="butterfly-layer" aria-hidden="true">
+      <div class="butterfly"><svg viewBox="0 0 40 30"><g class="wing-left" fill="#ff8fa3"><ellipse cx="12" cy="15" rx="11" ry="13"/></g><g class="wing-right" fill="#ff4d6d"><ellipse cx="28" cy="15" rx="11" ry="13"/></g><ellipse cx="20" cy="15" rx="2" ry="8" fill="#ffd166"/></svg></div>
+      <div class="butterfly"><svg viewBox="0 0 40 30"><g class="wing-left" fill="#c9184a"><ellipse cx="12" cy="15" rx="11" ry="13"/></g><g class="wing-right" fill="#ff8fa3"><ellipse cx="28" cy="15" rx="11" ry="13"/></g><ellipse cx="20" cy="15" rx="2" ry="8" fill="#ffd166"/></svg></div>
+      <div class="butterfly"><svg viewBox="0 0 40 30"><g class="wing-left" fill="#ffd166"><ellipse cx="12" cy="15" rx="11" ry="13"/></g><g class="wing-right" fill="#ff4d6d"><ellipse cx="28" cy="15" rx="11" ry="13"/></g><ellipse cx="20" cy="15" rx="2" ry="8" fill="#ff8fa3"/></svg></div>
+      <div class="butterfly"><svg viewBox="0 0 40 30"><g class="wing-left" fill="#ff4d6d"><ellipse cx="12" cy="15" rx="11" ry="13"/></g><g class="wing-right" fill="#ffd166"><ellipse cx="28" cy="15" rx="11" ry="13"/></g><ellipse cx="20" cy="15" rx="2" ry="8" fill="#c9184a"/></svg></div>
+      <div class="butterfly"><svg viewBox="0 0 40 30"><g class="wing-left" fill="#ff8fa3"><ellipse cx="12" cy="15" rx="11" ry="13"/></g><g class="wing-right" fill="#c9184a"><ellipse cx="28" cy="15" rx="11" ry="13"/></g><ellipse cx="20" cy="15" rx="2" ry="8" fill="#ffd166"/></svg></div>
+      <div class="butterfly"><svg viewBox="0 0 40 30"><g class="wing-left" fill="#ff4d6d"><ellipse cx="12" cy="15" rx="11" ry="13"/></g><g class="wing-right" fill="#ff8fa3"><ellipse cx="28" cy="15" rx="11" ry="13"/></g><ellipse cx="20" cy="15" rx="2" ry="8" fill="#ffd166"/></svg></div>
+      <div class="butterfly"><svg viewBox="0 0 40 30"><g class="wing-left" fill="#ffd166"><ellipse cx="12" cy="15" rx="11" ry="13"/></g><g class="wing-right" fill="#c9184a"><ellipse cx="28" cy="15" rx="11" ry="13"/></g><ellipse cx="20" cy="15" rx="2" ry="8" fill="#ff4d6d"/></svg></div>
+      <div class="butterfly"><svg viewBox="0 0 40 30"><g class="wing-left" fill="#c9184a"><ellipse cx="12" cy="15" rx="11" ry="13"/></g><g class="wing-right" fill="#ffd166"><ellipse cx="28" cy="15" rx="11" ry="13"/></g><ellipse cx="20" cy="15" rx="2" ry="8" fill="#ff8fa3"/></svg></div>
+    </div>
+
+    <div class="intro-content">
+      <p class="intro-greeting">Hey my love ♥</p>
+
+      <div class="birthday-block">
+        <p class="birthday-label">NOW YOU ARE ACCEPTING MY LOVE</p>
+        <div class="countdown">
+          <div class="countdown-item">
+            <span class="countdown-num" id="cd-days">00</span>
+            <span class="countdown-unit">Days</span>
+          </div>
+          <div class="countdown-item">
+            <span class="countdown-num" id="cd-hours">00</span>
+            <span class="countdown-unit">Hours</span>
+          </div>
+          <div class="countdown-item">
+            <span class="countdown-num" id="cd-mins">00</span>
+            <span class="countdown-unit">Minutes</span>
+          </div>
+          <div class="countdown-item">
+            <span class="countdown-num" id="cd-secs">00</span>
+            <span class="countdown-unit">Seconds</span>
+          </div>
+        </div>
+      </div>
+
+      <h2 class="love-question">DO YOU LOVE ME?</h2>
+
+      <div class="intro-buttons">
+        <button class="btn-yes" id="btn-yes">Yes ♥</button>
+        <button class="btn-no" id="btn-no">No</button>
+      </div>
+      <p class="no-hint">(There's only one right answer...)</p>
+    </div>
+  </div>
+
+  <!-- ========== PAGE 2: I LOVE YOU FOREVER ========== -->
+  <div id="page-forever" class="overlay-page">
+    <div class="forever-hearts-ring" aria-hidden="true"></div>
+    <div class="forever-content">
+      <p class="forever-pre" id="forever-pre">And my answer is...</p>
+      <h1 class="forever-title" id="forever-title">
+        <span class="word">I</span>
+        <span class="word">LOVE</span>
+        <span class="word">YOU</span>
+       <span class="word">MAA</span>
+      </h1>
+      <p class="forever-sub" id="forever-sub">No beginning. No ending. Just you — always.</p>
+      <svg class="forever-heart-big" id="forever-heart" viewBox="0 0 100 100">
+        <path fill="#ff4d6d" d="M50 88 C20 62, 5 45, 5 28 C5 14, 16 5, 28 5 C36 5, 44 10, 50 18 C56 10, 64 5, 72 5 C84 5, 95 14, 95 28 C95 45, 80 62, 50 88Z"/>
+      </svg>
+      <button class="overlay-continue" id="btn-to-poetry">Continue with my heart ♥</button>
+    </div>
+  </div>
+
+  <!-- ========== PAGE 3: One-Sided Love Poetry ========== -->
+  <div id="page-poetry" class="overlay-page">
+    <div class="floating-petals" aria-hidden="true">
+      <div class="petal"></div>
+      <div class="petal"></div>
+      <div class="petal"></div>
+      <div class="petal"></div>
+      <div class="petal"></div>
+      <div class="petal"></div>
+      <div class="petal"></div>
+      <div class="petal"></div>
+    </div>
+    <div class="poetry-content">
+      <p class="poetry-side-label" id="poetry-label">A love written on one side of the heart</p>
+      <div class="poetry-lines">
+        <p class="poetry-line" data-delay="0">"I loved you in <em>silence</em>, long before you ever knew my name."</p>
+        <p class="poetry-line" data-delay="1">"My heart chose you without asking — and it <em>never once</em> regretted."</p>
+        <p class="poetry-line" data-delay="2">"Some loves don't need to be returned to be real.<br>Mine for you is <em>eternal</em>."</p>
+        <p class="poetry-line" data-delay="3">"I would find you in every lifetime,<br>even if you never once looked my way."</p>
+        <p class="poetry-line" data-delay="4">"You are the poem I never finished,<br>the song I hum when the world falls <em>quiet</em>."</p>
+      </div>
+      <div class="poetry-divider" id="poetry-divider"></div>
+      <p class="poetry-closing" id="poetry-closing">— and still, I love you. Only you.</p>
+      <button class="overlay-continue" id="btn-to-main">Enter our story ♥</button>
+    </div>
+  </div>
+
+  <!-- ========== MAIN SITE (hidden until poetry page) ========== -->
+  <div id="main-site">
+
+  <!-- Background layers -->
+  <div class="bg-gradient"></div>
+
+  <div class="hearts-layer" aria-hidden="true">
+    <div class="heart-float"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+    <div class="heart-float"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+    <div class="heart-float"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+    <div class="heart-float"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+    <div class="heart-float"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+    <div class="heart-float"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+    <div class="heart-float"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+    <div class="heart-float"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+    <div class="heart-float"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+    <div class="heart-float"><svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg></div>
+  </div>
+
+  <div class="sparkles" aria-hidden="true">
+    <div class="sparkle"></div>
+    <div class="sparkle"></div>
+    <div class="sparkle"></div>
+    <div class="sparkle"></div>
+    <div class="sparkle"></div>
+    <div class="sparkle"></div>
+    <div class="sparkle"></div>
+    <div class="sparkle"></div>
+  </div>
+
+  <!-- Navigation -->
+  <nav>
+    <a href="#home">Home</a>
+    <a href="#story">Our Story</a>
+    <a href="#letter">Love Letter</a>
+    <a href="#forever">Forever</a>
+  </nav>
+
+  <div class="wrapper">
+
+    <!-- HERO -->
+    <section id="home">
+      <div class="main-heart-wrap">
+        <svg class="main-heart" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <linearGradient id="heartGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" style="stop-color:#ff4d6d"/>
+              <stop offset="50%" style="stop-color:#ff8fa3"/>
+              <stop offset="100%" style="stop-color:#c9184a"/>
+            </linearGradient>
+          </defs>
+          <path fill="url(#heartGrad)" d="M50 88 C20 62, 5 45, 5 28 C5 14, 16 5, 28 5 C36 5, 44 10, 50 18 C56 10, 64 5, 72 5 C84 5, 95 14, 95 28 C95 45, 80 62, 50 88Z"/>
+        </svg>
+      </div>
+
+      <h1 class="hero-title">Forever Yours</h1>
+      <p class="hero-sub">Every heartbeat whispers your name. This is a love story written in stars, sealed with a kiss.</p>
+      <a href="#letter" class="btn-love">Open My Heart</a>
+    </section>
+
+    <!-- STORY CARDS -->
+    <section id="story">
+      <p class="section-label reveal">Why I Love You</p>
+      <h2 class="section-heading reveal">Three Reasons My Heart Chose You</h2>
+
+      <div class="cards-grid">
+        <div class="glass-card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          </div>
+          <h3>Your Smile</h3>
+          <p>It lights up every room and melts every worry. The moment I see it, the whole world feels right.</p>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg>
+          </div>
+          <h3>Your Kindness</h3>
+          <p>You love without conditions, forgive without hesitation, and make everyone around you feel cherished.</p>
+        </div>
+
+        <div class="glass-card">
+          <div class="card-icon">
+            <svg viewBox="0 0 24 24"><path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/></svg>
+          </div>
+          <h3>Your Magic</h3>
+          <p>With you, ordinary days become extraordinary memories. You are my favorite adventure.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- LOVE LETTER -->
+    <section id="letter">
+      <p class="section-label reveal">A Letter From My Heart</p>
+      <h2 class="section-heading reveal">Words I Could Never Say Enough</h2>
+
+      <div class="letter-box reveal">
+        <p class="letter-greeting">My Dearest Love,</p>
+        <p class="letter-text">
+          <span id="typed-text" class="typed"></span>
+        </p>
+        <p class="letter-sign">— Yours, always and forever ♥</p>
+      </div>
+    </section>
+
+    <!-- TIMELINE -->
+    <section id="timeline-section">
+      <p class="section-label reveal">Our Journey</p>
+      <h2 class="section-heading reveal">Moments That Made Us</h2>
+
+      <div class="timeline">
+        <div class="timeline-item">
+          <p class="timeline-date">The First Glance</p>
+          <h4>When Our Eyes Met</h4>
+          <p>Time stood still. In that single moment, I knew my heart had found its home.</p>
+        </div>
+        <div class="timeline-item">
+          <p class="timeline-date">The First Laugh</p>
+          <h4>When We Became Friends</h4>
+          <p>Your laughter became my favorite sound — warm, genuine, and completely unforgettable.</p>
+        </div>
+        <div class="timeline-item">
+          <p class="timeline-date">The First Kiss</p>
+          <h4>When Love Became Real</h4>
+          <p>Under a sky full of stars, I held you close and promised to never let go.</p>
+        </div>
+        <div class="timeline-item">
+          <p class="timeline-date">Forever</p>
+          <h4>When I Knew — It's You</h4>
+          <p>Every day with you is a gift. I choose you, again and again, for all my tomorrows.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- FINAL -->
+    <section id="forever">
+      <div class="final-heart-row">
+        <svg class="mini-heart" viewBox="0 0 24 24" fill="#ff4d6d"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <svg class="mini-heart" viewBox="0 0 24 24" fill="#ff8fa3"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <svg class="mini-heart" viewBox="0 0 24 24" fill="#c9184a"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+      </div>
+      <p class="final-quote reveal">"In all the world, there is no heart for me like yours.<br>In all the world, there is no love for you like mine."</p>
+      <br><br>
+      <a href="#home" class="btn-love reveal">Back to the Beginning ♥</a>
+    </section>
+
+  </div>
+
+  <footer>
+    Made with ♥ &nbsp;|&nbsp; Forever & Always
+  </footer>
+
+  </div><!-- /main-site -->
+
+  <script>
+
+
+    /* ========== INTRO: Yes / No buttons ========== */
+    const intro = document.getElementById("intro");
+    const pageForever = document.getElementById("page-forever");
+    const pagePoetry = document.getElementById("page-poetry");
+    const mainSite = document.getElementById("main-site");
+    const btnYes = document.getElementById("btn-yes");
+    const btnNo = document.getElementById("btn-no");
+    const btnToPoetry = document.getElementById("btn-to-poetry");
+    const btnToMain = document.getElementById("btn-to-main");
+    const introButtons = document.querySelector(".intro-buttons");
+
+    function showForeverPage() {
+      intro.classList.add("hidden");
+      pageForever.classList.add("active");
+      animateForeverPage();
+    }
+
+    function animateForeverPage() {
+      setTimeout(() => document.getElementById("forever-pre").classList.add("show"), 300);
+      const words = document.querySelectorAll("#forever-title .word");
+      words.forEach((word, i) => {
+        setTimeout(() => word.classList.add("show"), 800 + i * 450);
+      });
+      setTimeout(() => document.getElementById("forever-sub").classList.add("show"), 800 + words.length * 450 + 400);
+      setTimeout(() => document.getElementById("forever-heart").classList.add("show"), 800 + words.length * 450 + 800);
+      setTimeout(() => btnToPoetry.classList.add("show"), 800 + words.length * 450 + 1400);
+    }
+
+    function showPoetryPage() {
+      pageForever.classList.add("leaving");
+      pageForever.classList.remove("active");
+      setTimeout(() => {
+        pageForever.classList.remove("leaving");
+        pagePoetry.classList.add("active");
+        animatePoetryPage();
+      }, 1200);
+    }
+
+    function animatePoetryPage() {
+      setTimeout(() => document.getElementById("poetry-label").classList.add("show"), 400);
+      document.querySelectorAll(".poetry-line").forEach((line) => {
+        const delay = parseInt(line.dataset.delay, 10);
+        setTimeout(() => line.classList.add("show"), 900 + delay * 900);
+      });
+      setTimeout(() => document.getElementById("poetry-divider").classList.add("show"), 900 + 5 * 900 + 400);
+      setTimeout(() => document.getElementById("poetry-closing").classList.add("show"), 900 + 5 * 900 + 900);
+      setTimeout(() => btnToMain.classList.add("show"), 900 + 5 * 900 + 1500);
+    }
+
+    function showMainSite() {
+      pagePoetry.classList.add("leaving");
+      pagePoetry.classList.remove("active");
+      setTimeout(() => {
+        pagePoetry.classList.remove("leaving");
+        mainSite.classList.add("visible");
+        document.body.classList.remove("intro-active");
+        window.scrollTo(0, 0);
+      }, 1200);
+    }
+
+    btnYes.addEventListener("click", showForeverPage);
+    btnToPoetry.addEventListener("click", showPoetryPage);
+    btnToMain.addEventListener("click", showMainSite);
+
+    /* No button runs away — page never changes */
+    function moveNoButton() {
+      const maxX = introButtons.clientWidth - btnNo.offsetWidth - 10;
+      const maxY = 80;
+      const x = Math.random() * Math.max(maxX, 40);
+      const y = Math.random() * maxY - 40;
+      btnNo.style.position = "absolute";
+      btnNo.style.left = x + "px";
+      btnNo.style.top = y + "px";
+    }
+
+    btnNo.addEventListener("mouseenter", moveNoButton);
+    btnNo.addEventListener("touchstart", (e) => {
+      e.preventDefault();
+      moveNoButton();
+    }, { passive: false });
+    btnNo.addEventListener("click", (e) => {
+      e.preventDefault();
+      moveNoButton();
+    });
+
+    /* ========== MAIN SITE SCRIPTS ========== */
+    /* Typing animation for love letter */
+    const message = "From the moment you entered my life, everything changed. You are the poetry my soul had been searching for — beautiful, rare, and endlessly mine. I love the way you see the world, the way you hold my hand, and the way you make me feel like the luckiest person alive. No matter where life takes us, my heart will always find its way back to you.";
+    const typedEl = document.getElementById("typed-text");
+    let charIndex = 0;
+
+    function typeLetter() {
+      if (charIndex < message.length) {
+        typedEl.textContent += message.charAt(charIndex);
+        charIndex++;
+        setTimeout(typeLetter, 35);
+      } else {
+        typedEl.classList.remove("typed");
+      }
+    }
+
+    /* Start typing when letter section is visible */
+    const letterObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting && charIndex === 0) {
+          typeLetter();
+        }
+      });
+    }, { threshold: 0.4 });
+
+    letterObserver.observe(document.getElementById("letter"));
+
+    /* Scroll reveal for sections */
+    const revealEls = document.querySelectorAll(".reveal, .timeline-item");
+    const revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+        }
+      });
+    }, { threshold: 0.15 });
+
+    revealEls.forEach(el => revealObserver.observe(el));
+
+    /* Click heart burst effect */
+    const heartWrap = document.querySelector(".main-heart-wrap");
+    if (heartWrap) {
+      heartWrap.addEventListener("click", function(e) {
+        for (let i = 0; i < 8; i++) {
+          const burst = document.createElement("div");
+          burst.innerHTML = "♥";
+          burst.style.cssText = `
+            position: fixed;
+            left: ${e.clientX}px;
+            top: ${e.clientY}px;
+            color: #ff4d6d;
+            font-size: ${12 + Math.random() * 16}px;
+            pointer-events: none;
+            z-index: 999;
+            animation: burstFly 1s ease-out forwards;
+            --tx: ${(Math.random() - 0.5) * 120}px;
+            --ty: ${-60 - Math.random() * 80}px;
+          `;
+          document.body.appendChild(burst);
+          setTimeout(() => burst.remove(), 1000);
+        }
+      });
+    }
+
+    /* Inject burst keyframes */
+    const style = document.createElement("style");
+    style.textContent = `
+      @keyframes burstFly {
+        to { transform: translate(var(--tx), var(--ty)); opacity: 0; }
+      }
+    `;
+    document.head.appendChild(style);
+  </script>
+
+</body>
+</html>
